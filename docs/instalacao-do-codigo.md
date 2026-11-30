@@ -1,5 +1,7 @@
 # Instalação pelo código-fonte
 
+[English](install-from-source.md) · [Voltar ao README](../README.pt-BR.md)
+
 Use este guia para testar mudanças ou executar o Stock to Stock a partir de um clone do repositório.
 
 ## Docker
@@ -36,6 +38,6 @@ Para rodar os testes automatizados, use `node --test`.
    git push origin v1.4.5
    ```
 
-3. Na primeira publicação, abra as configurações do pacote no GitHub e torne-o **público** para que qualquer pessoa possa baixar a imagem sem autenticação. [Visibilidade de pacotes no GHCR](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#pushing-container-images).
+3. Para uma instalação privada, mantenha o pacote privado e autentique o Docker no GHCR com uma conta com acesso de leitura. Para permitir downloads anônimos, escolha a visibilidade **pública**. [Acesso e visibilidade no GHCR](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
 
 Na seção **Assets** da release, baixe o Compose que os usuários devem usar. O arquivo `compose.yaml` do código-fonte também serve de modelo para gerar esse artefato.

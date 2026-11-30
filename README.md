@@ -1,149 +1,151 @@
-<img src="public/stock-to-stock.png" width="64" height="64" alt="Logo do Stock to Stock">
+<img src="public/stock-to-stock.png" width="64" height="64" alt="Stock to Stock logo">
 
 # Stock to Stock
 
-**Estoque é para estocar.**
+**English** · [Português (Brasil)](README.pt-BR.md)
 
-Stock to Stock é um inventário que você instala no PC ou no servidor da sua oficina. Use para localizar parafusos, placas, fontes, cabos e peças de reposição, registrar o que entrou e saiu e conferir se tem material suficiente para montar um projeto.
+**Stock is for stocking.**
 
-[Instalação](#instalação) · [Como usar](#como-usar) · [Importação por CSV](#importação-por-csv) · [Backup e restauração](#backup-e-restauração)
+Stock to Stock is a self-hosted inventory for your workshop. Find fasteners, boards, power supplies, cables, and spare parts. Log what comes in and goes out, and check whether you have enough stock to build a project.
 
-![Gaveta de fixadores com mapa de potes, categorias, ocupação e peça selecionada](docs/screenshots/drawer-map.png)
+[Installation](#installation) · [How to use](#how-to-use) · [CSV import](#csv-import) · [Backup and restore](#backup-and-restore)
 
-## Instalação
+![Fastener drawer with a bin map, category filters, occupancy, and a selected part](docs/screenshots/drawer-map.png)
 
-### Com Docker Compose
+## Installation
 
-1. Instale o Docker com Compose. [Instalar Docker](https://docs.docker.com/get-docker/).
-2. Em **Releases**, baixe `compose.yaml` da versão desejada e salve em uma pasta chamada `stock-to-stock`.
-3. Abra o terminal nessa pasta e execute o comando abaixo.
+### With Docker Compose
+
+1. Install Docker with Compose. [Install Docker](https://docs.docker.com/get-docker/).
+2. In **Releases**, download the `compose.yaml` asset for the version you want. Save it in a folder named `stock-to-stock`.
+3. Open a terminal in that folder and run the command below.
 
    ```bash
    docker compose up -d
    ```
 
-4. Acesse [http://127.0.0.1:8787](http://127.0.0.1:8787). Na primeira tela, escolha **usuário e senha** e clique em **Criar conta**. Nos próximos acessos, entre com essa conta.
+4. Open [http://127.0.0.1:8787](http://127.0.0.1:8787). On the first screen, choose a **username and password** and select **Create account**. Sign in with that account on your next visit.
 
-![Tela do primeiro acesso com campos de usuário e senha](docs/screenshots/setup.png)
+![First-run screen with fields for a username and password](docs/screenshots/setup.png)
 
-O Docker baixa a imagem da versão escolhida e cria o volume `stock-data` para guardar o SQLite. Para atualizar, substitua o `compose.yaml` pelo da nova release, mantendo a mesma pasta, e execute `docker compose up -d` novamente.
+Docker downloads the selected image and creates the `stock-data` volume for SQLite. To upgrade, replace `compose.yaml` with the file from the new release, keep it in the same folder, and run `docker compose up -d` again.
 
-Para usar o código deste repositório diretamente, consulte o [guia de instalação pelo código-fonte](docs/instalacao-do-codigo.md).
+If a release asset is unavailable or you want to run a local checkout, follow the [installation guide for the source code](docs/install-from-source.md).
 
-### Acesso pela rede local
+### Access over your local network
 
-Crie a primeira conta com o app acessível apenas no servidor. Se o servidor estiver sem interface gráfica, abra um túnel SSH no seu computador e acesse [http://127.0.0.1:8787](http://127.0.0.1:8787) enquanto o túnel estiver ativo.
+Create the first account while the app is accessible only on the server. If the server has no desktop, open an SSH tunnel from your computer and visit [http://127.0.0.1:8787](http://127.0.0.1:8787) while the tunnel is active.
 
 ```bash
-ssh -L 127.0.0.1:8787:127.0.0.1:8787 usuario@IP_DO_SERVIDOR
+ssh -L 127.0.0.1:8787:127.0.0.1:8787 user@SERVER_IP
 ```
 
-Depois, salve `INVENTARIO_BIND=IP_DO_SERVIDOR` em um arquivo `.env` ao lado do Compose, rode `docker compose up -d` e abra `http://IP_DO_SERVIDOR:8787` nos outros dispositivos da rede.
+Then save `INVENTARIO_BIND=SERVER_IP` in an `.env` file next to the Compose file, run `docker compose up -d`, and open `http://SERVER_IP:8787` from other devices on the network.
 
-Você pode usar [`.env.example`](.env.example) como referência para os outros ajustes.
+Use [`.env.example`](.env.example) as a reference for these settings.
 
-| Variável do Compose | Padrão | Para que serve |
+| Compose variable | Default | Purpose |
 | --- | --- | --- |
-| `INVENTARIO_BIND` | `127.0.0.1` | Interface do servidor que aceita conexões. |
-| `INVENTARIO_PORT` | `8787` | Porta usada no navegador. |
-| `INVENTARIO_DIR` | `stock-data` | Volume persistente com o SQLite. Use `./data` para guardar em uma pasta do servidor. |
-| `INVENTARIO_UID` e `INVENTARIO_GID` | `1000` | IDs do usuário do container. Ao usar uma pasta, ajuste os IDs para que tenham permissão de escrita nela. |
-| `INVENTARIO_COOKIE_SECURE` | `0` | Use `1` quando o acesso pelo navegador passar por um proxy HTTPS. |
+| `INVENTARIO_BIND` | `127.0.0.1` | Server interface that accepts connections. |
+| `INVENTARIO_PORT` | `8787` | Port used in the browser. |
+| `INVENTARIO_DIR` | `stock-data` | Persistent SQLite volume. Set it to a path such as `./data` to store data in a directory on the server. |
+| `INVENTARIO_UID` and `INVENTARIO_GID` | `1000` | Container user and group IDs. If you bind a host directory, give these IDs write access. |
+| `INVENTARIO_COOKIE_SECURE` | `0` | Set to `1` when the browser connects through an HTTPS proxy. |
 
-## Como usar
+## How to use
 
-As capturas abaixo mostram a interface em inglês e um inventário fictício. O aplicativo começa no primeiro idioma compatível do navegador e usa português quando nenhuma preferência tem suporte. Use **BR / EN**, entre **BOM** e o menu de três pontos, para trocar o idioma.
+The screenshots show the English interface with sample inventory. The app uses the first supported language in your browser preferences and falls back to Portuguese. Use **BR / EN**, between **BOM** and the three-dot menu, to switch languages.
 
-### Armários, gavetas, prateleiras e caixas
+### Cabinets, drawers, shelves, and boxes
 
-1. Em **Armários**, clique em **Novo armário** e dê um nome ao local físico. Use os ícones **+** no cartão dele para adicionar uma gaveta, prateleira, caixa ou peça.
-2. Ao criar uma gaveta, prateleira ou caixa, escolha **Com grade de potes** ou **Sem grade**. Sem grade, cadastre peças soltas e caixas internas, inclusive caixas dentro de caixas. Com grade, cadastre as peças em potes com posição definida.
-3. Para renomear ou excluir um endereço, use o lápis ou a lixeira no cartão correspondente. A exclusão pede confirmação e informa os endereços e saldos afetados.
+1. Open **Cabinets**, select **New cabinet**, and name the storage location. Use the **+** icons on its card to add a drawer, shelf, box, or part.
+2. When creating a drawer, shelf, or box, choose **With a bin grid** or **Without a grid**. Locations without a grid can hold loose parts and nested boxes. In a grid, assign each part to a bin with a specific position.
+3. Use the pencil or trash icon on a location card to rename or delete it. The delete dialog shows the locations and stock quantities affected.
 
-![Armários com cartões de gavetas e prateleiras e ações de cadastro](docs/screenshots/cabinets.png)
+![Cabinet cards with drawers, shelves, and controls for adding storage](docs/screenshots/cabinets.png)
 
-Na prateleira ou caixa, a busca filtra as peças e caixas daquele endereço. Clique no nome da peça para abrir os detalhes ou use **−** e **+** para movimentar o saldo direto na lista.
+The search field in a shelf or box filters the parts and boxes at that location. Select a part name to open its details, or use **−** and **+** to adjust stock directly from the list.
 
-![Prateleira com busca local, caixa interna e um driver cadastrado](docs/screenshots/shelf.png)
+![Shelf with a local search field, an inner box, and a stepper driver](docs/screenshots/shelf.png)
 
-### Mapa da gaveta e cadastro de potes
+### Drawer maps and bins
 
-- A **linha 1 fica embaixo**, na frente da gaveta. Clique em uma célula livre para cadastrar um pote. Informe a largura e a profundidade em células, como **2 × 1**.
-- **Dimensões** muda o número de linhas e colunas. **Ocupação** mostra quantas células estão em uso. **Categorias** filtra os potes por cor.
-- Alterne entre **Mapa** e **Tabela** pelos ícones do cabeçalho. Com um pote selecionado no mapa, use as setas do teclado para navegar entre os potes.
-- Para reorganizar, use **Mover pote** ou ative **Arrastar potes**. Soltar sobre outro pote troca as posições quando os dois cabem nos novos espaços.
-- Cada pote guarda uma peça e cada peça tem um endereço ativo. Um pote com saldo zero continua no mapa para reposição. Use **Arquivar pote** para liberar as células e conservar o histórico.
+- **Row 1 is at the bottom**, at the front of the drawer. Select an empty cell to add a bin. Enter its width and depth in grid cells, such as **2 × 1**.
+- Use **Dimensions** to change the number of rows and columns. **Occupancy** shows how many cells are in use. Use **Categories** to filter the bins by category.
+- Switch between **Map** and **Table** using the icons in the header. With a bin selected on the map, use the arrow keys to move between bins.
+- Use **Move bin** or enable **Drag bins** to rearrange the drawer. Dropping a bin on another swaps their positions when both fit in the new spaces.
+- Each bin holds one part type, and each part has one active location. Empty bins stay on the map for restocking. Use **Archive bin** to free the cells and keep the history.
 
-### Peças, busca e fotos
+### Parts, search, and photos
 
-Use **Buscar no stock** em **Armários** ou **Peças** para localizar por nome, endereço ou categoria. A tabela de **Peças** pode ser ordenada por nome, categoria, saldo ou endereço. Quando um endereço tem grade, a tabela mostra a porcentagem de ocupação. O ícone de localização abre o endereço da peça.
+Use **Search stock** in **Cabinets** or **Parts** to find items by name, location, or category. Sort the **Parts** table by name, category, quantity, or location. The table shows occupancy for locations with a grid. Select the location icon to open the part's storage location.
 
-![Tabela de peças com categorias, saldos, endereços e atalhos de movimentação](docs/screenshots/parts.png)
+![Parts table with categories, quantities, locations, and inventory actions](docs/screenshots/parts.png)
 
-Ao cadastrar, digite o nome para ver sugestões de peças que já existem no estoque. Selecione uma categoria ou digite um nome novo para cadastrá-la com cor aleatória. As peças podem ser contadas em **unidades inteiras** ou medidas em **centímetros inteiros**. Anexe uma foto opcional no cadastro ou na edição. Na tabela de peças, o ícone de imagem abre a prévia ao passar o mouse ou receber foco.
+When adding a part, type its name to see suggestions from the existing inventory. Pick a category or enter a new name to create one with a randomly assigned color. Quantities are tracked in **whole units** or **whole centimeters**. You can attach a photo when creating or editing a part. Hover over the image icon in the parts table or focus it with the keyboard to preview the photo.
 
-Use o **lápis** para editar a ficha ou corrigir a quantidade contada. A **lixeira** abre a confirmação de exclusão. Ao abrir um banco antigo com uma peça em vários endereços, use **Regularizar** para reunir o saldo no endereço que vai ficar.
+Use the **pencil** to edit a part or correct the counted quantity. The **trash icon** opens a confirmation dialog. If an older database has one part in several locations, use **Consolidate** to combine the stock at the location you choose to keep.
 
-### Retirada, reposição e contagem
+### Withdraw, restock, and count
 
-- **Retirar** registra uso. Para peças em unidades, use os atalhos **1**, **2** ou **5**, ou informe outra quantidade. Uma retirada registrada por engano pode ser desfeita pelo aviso ou no histórico.
-- **Adicionar** repõe saldo e também registra devoluções. Para corrigir uma divergência de contagem, edite a peça e informe a quantidade que encontrou. A diferença aparece no histórico como **Edição de saldo**.
-- Para contar pelo peso, informe a quantidade e o peso de uma amostra. Depois, digite o peso líquido do lote em **Calcular pelo peso**. O app arredonda a estimativa para a unidade inteira mais próxima e permite conferir a contagem antes de salvar.
+- Use **Withdraw** to record stock used. For parts counted in units, choose **1**, **2**, or **5** from the quick actions, or enter another quantity. You can undo an accidental withdrawal from the notification or movement history.
+- Use **Add** to restock or record a return. To correct a mismatch, edit the part and enter the actual count. The difference appears in the history as a **Stock adjustment**.
+- To count by weight, enter a sample quantity and its weight. Then enter the net batch weight under **Calculate by weight**. The app rounds the estimate to the nearest whole unit and lets you check it before saving.
 
-![Retirada rápida com atalhos para 1, 2 e 5 unidades e campo de quantidade](docs/screenshots/withdraw.png)
+![Quick withdrawal dialog with shortcuts for 1, 2, and 5 units](docs/screenshots/withdraw.png)
 
-O exemplo abaixo usa **20 parafusos que pesam 10,4 g** como referência. O mesmo formulário define categoria, unidade, dimensões do pote e foto.
+The example uses **20 screws weighing 10.4 g** as the reference. The same form includes the category, stock unit, bin dimensions, and optional photo.
 
-![Edição de peça com referência de pesagem, prévia da grade e campo de foto](docs/screenshots/edit-part.png)
+![Part editor with a weight reference, grid preview, and optional photo field](docs/screenshots/edit-part.png)
 
-### Valores pagos
+### Purchase prices
 
-Informe o **valor pago pelo lote** em reais no cadastro inicial ou ao adicionar estoque. Ao selecionar a peça, o app mostra o último valor informado com a quantidade do lote. Abra **Histórico de valores** para consultar data, quantidade, valor e endereço das entradas.
+Enter the **batch price** in Brazilian reais when adding a part or restocking it. The part details show the latest recorded price and the quantity in that batch. Open **Price history** to see the date, quantity, amount paid, and location for earlier purchases.
 
-![Histórico de valores com duas reposições e preços de lote](docs/screenshots/price-history.png)
+![Price history showing two restocks and their batch prices](docs/screenshots/price-history.png)
 
-### BOM e disponibilidade para um projeto
+### Bills of materials and project availability
 
-Em **BOM**, clique em **Nova BOM** e cadastre um nome para o projeto. Adicione as peças e quantidades ou importe um CSV. Ao digitar o nome, selecione uma das sugestões do catálogo quando houver correspondência. Abra a BOM salva para comparar o necessário com o saldo atual, conferir a falta e localizar as peças disponíveis. A conferência consulta o estoque e deixa a retirada para quando você separar as peças.
+Open **BOM**, select **New BOM**, and name the project. Add the required parts and quantities or import them from a CSV. Select a catalog suggestion when the part already exists. Open the saved BOM to compare requirements with current stock, check shortages, and locate available parts. Record withdrawals when you take the parts for the project.
 
-![BOM de um suporte de sensor com materiais disponíveis, insuficientes e ausentes do catálogo](docs/screenshots/bom.png)
+![Sensor mount BOM showing available parts, shortages, and a missing catalog entry](docs/screenshots/bom.png)
 
-Para praticar, importe o [estoque de exemplo](examples/workshop-inventory.csv) e, dentro de uma BOM, adicione as linhas de [sensor-mount-bom.csv](examples/sensor-mount-bom.csv). Use as colunas `Peça` e `Quantidade` ou `Part` e `Quantity`. `Unidade` ou `Unit` é opcional e aceita `un`, `pcs` ou `cm`.
+To try it, import the [sample inventory](examples/workshop-inventory.csv) and add the rows from [sensor-mount-bom.csv](examples/sensor-mount-bom.csv) to a BOM. Use the columns `Part` and `Quantity`, or the Portuguese headers `Peça` and `Quantidade`. `Unit` or `Unidade` is optional and accepts `un`, `pcs`, or `cm`.
 
-### Categorias
+### Categories
 
-Em **⋯ → Categorias**, crie, renomeie ou mude a cor de uma categoria em um seletor visual ou digitando o hexadecimal. O app propõe uma cor ao criar. Para excluir uma categoria usada, reclassifique as peças vinculadas primeiro.
+In **⋯ → Categories**, create or rename categories and change their color using the picker or a hex value. The app suggests a color for each new category. To delete a category in use, first move its parts to another category.
 
-![Lista de categorias com cores e ações de edição e exclusão](docs/screenshots/categories.png)
+![Category list with colors and controls for editing and deleting](docs/screenshots/categories.png)
 
-### Histórico, consumo e exportação
+### History, usage, and export
 
-Em **⋯ → Histórico**, consulte retiradas e edições de saldo e filtre pelo tipo de movimentação. **Ver histórico** na peça abre os registros daquele endereço. No histórico geral, use **Exportar** para baixar estoque ou histórico em CSV, ou os dois juntos em JSON.
+In **⋯ → History**, review withdrawals and stock adjustments, with a filter for movement type. **View history** on a part opens the records for that location. In the full history view, select **Export** to download inventory or history as CSV, or both together as JSON.
 
-![Histórico de movimentações com duas retiradas e uma edição de saldo](docs/screenshots/history.png)
+![Movement history showing two withdrawals and one stock adjustment](docs/screenshots/history.png)
 
-Em **⋯ → Consumo**, filtre por período e peça. O relatório soma as retiradas em unidades e centímetros separadamente. Se você retirou quatro parafusos e devolveu um por **Adicionar**, o consumo registra quatro retirados. Use **Desfazer** quando a retirada tiver sido lançada por engano e precisar ser revertida.
+In **⋯ → Usage**, filter by date range and part. The report totals withdrawals in units and centimeters separately. If you withdraw four screws and return one using **Add**, the report counts four withdrawn. Use **Undo** to reverse a withdrawal that was entered by mistake.
 
-![Relatório de consumo com filtros e totais separados para unidades e centímetros](docs/screenshots/usage.png)
+![Usage report with filters and separate totals for units and centimeters](docs/screenshots/usage.png)
 
-## Importação por CSV
+## CSV import
 
-Use o ícone **Importar CSV** no topo de **Armários** para importar um armário completo, ou o ícone no endereço aberto para importar dentro dele. O diálogo permite baixar um modelo, escolher um arquivo ou colar a tabela. O [estoque de exemplo](examples/workshop-inventory.csv) contém dois armários, uma gaveta com grade, uma prateleira, caixas aninhadas e peças.
+Use **Import CSV** at the top of **Cabinets** to import an entire cabinet, or use the icon inside an open location to import into it. The dialog lets you download a template, choose a file, or paste a table. The [sample inventory](examples/workshop-inventory.csv) includes two cabinets, a gridded drawer, a shelf, nested boxes, and parts.
 
-![Diálogo para baixar um modelo e importar um estoque por CSV](docs/screenshots/import-csv.png)
+![Import dialog with a template download, file upload, and paste field](docs/screenshots/import-csv.png)
 
-| Colunas | Como preencher |
+| Columns | How to fill them in |
 | --- | --- |
-| `Tipo`, `Endereço`, `Nome` | Use tipos como `Armário`, `Gaveta`, `Prateleira`, `Caixa` e `Peça`. Separe níveis com ` / `. Deixe o endereço vazio para usar o destino aberto ou declarar um armário no nível principal. |
-| `Categoria`, `Quantidade`, `Unidade` | Crie ou use uma categoria existente. Informe uma quantidade inteira e use `un` ou `pcs` para peças, ou `cm` para comprimento. |
-| `Posição`, `Largura`, `Profundidade` | Em uma grade, indique uma posição como `A1` e o tamanho do pote em células. O padrão do pote é **1 × 1**. |
-| `Colunas`, `Linhas`, `Grade` | Para um local novo, use `Sim` ou `Não` para escolher a grade e informe as dimensões quando necessário. O padrão da grade é **6 × 4**. |
+| `Type`, `Location`, `Name` | Use types such as `Cabinet`, `Drawer`, `Shelf`, `Box`, and `Part`. Separate levels with ` / `. Leave the location blank to use the open destination or declare a top-level cabinet. |
+| `Category`, `Quantity`, `Unit` | Use an existing category or create one by entering its name. Enter a whole number. Use `un` or `pcs` for parts and `cm` for lengths. |
+| `Position`, `Width`, `Depth` | For a gridded location, enter a position such as `A1` and the size in cells. The default bin size is **1 × 1**. |
+| `Columns`, `Rows`, `Grid` | For a new location, choose whether to use a grid with `Yes` or `No` and set its dimensions if needed. The default grid size is **6 × 4**. |
 
-O importador aceita cabeçalhos em português e inglês. Use vírgula, ponto e vírgula ou tabulação como separador. Endereços compatíveis são reaproveitados e categorias novas recebem cores automaticamente. Se houver uma peça já guardada, sobreposição ou outro erro, o arquivo inteiro é cancelado e a mensagem indica o registro a revisar.
+The importer accepts English and Portuguese headers and supports comma, semicolon, and tab delimiters. It reuses compatible locations and assigns colors to new categories. A duplicate part, overlapping bin, or other error cancels the entire import and identifies the record to review.
 
-## Backup e restauração
+## Backup and restore
 
-O SQLite guarda as peças, os endereços, as fotos, os saldos, as movimentações, as BOMs e a conta. Pare o app antes de copiar os dados. Com Docker, os comandos abaixo copiam o conteúdo de `/data` para uma pasta nova chamada `backup-stock-to-stock`.
+SQLite stores parts, locations, photos, quantities, stock movements, BOMs, and the account. Stop the app before copying its data. With Docker, the commands below copy `/data` into a new folder named `backup-stock-to-stock`.
 
 ```bash
 docker compose stop inventario
@@ -151,21 +153,21 @@ docker compose cp inventario:/data ./backup-stock-to-stock
 docker compose up -d
 ```
 
-Para restaurar, copie o backup para uma pasta separada e aponte `INVENTARIO_DIR` para essa pasta no Compose, ou `INVENTARIO_DATA` se estiver executando com Node.js. O usuário do processo precisa ter permissão de escrita. Abra o inventário restaurado e confira saldos, fotos e histórico.
+To restore, copy the backup to a separate folder and set `INVENTARIO_DIR` to that folder in Compose, or set `INVENTARIO_DATA` if running Node.js directly. Give the app's user write access. Open the restored inventory and check quantities, photos, and history.
 
-## Código e testes
+## Code and tests
 
-A interface usa HTML, CSS e JavaScript. O servidor usa Node.js e o SQLite incluído no runtime. A imagem Docker já vem com o Node.js, e a execução pelo código-fonte dispensa instalar pacotes npm.
+The interface uses HTML, CSS, and JavaScript. The server runs on Node.js with its built-in SQLite module. The Docker image includes Node.js, and running from source requires no npm packages.
 
-- [`src/`](src/) contém o servidor HTTP, as regras de estoque e o acesso ao SQLite.
-- [`public/`](public/) contém a interface, os estilos, os recursos e as traduções.
-- [`test/`](test/) contém os testes automatizados, que usam bancos temporários.
-- [`examples/`](examples/) contém arquivos CSV para testar a importação.
+- [`src/`](src/) contains the HTTP server, inventory logic, and SQLite code.
+- [`public/`](public/) contains the interface, styles, assets, and translations.
+- [`test/`](test/) contains automated tests that use temporary databases.
+- [`examples/`](examples/) contains CSV files for trying the import features.
 
 ```bash
 node --test
 ```
 
-## Licença
+## License
 
-Distribuído sob a **GNU General Public License v3.0**. [Leia a licença completa](LICENSE) · [Identificador SPDX](https://spdx.org/licenses/GPL-3.0-only.html).
+Distributed under the **GNU General Public License v3.0**. [Full license](LICENSE) · [SPDX identifier](https://spdx.org/licenses/GPL-3.0-only.html).
