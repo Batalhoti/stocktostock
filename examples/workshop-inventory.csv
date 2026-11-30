@@ -1,0 +1,24 @@
+Type;Location;Name;Category;Quantity;Unit;Position;Width;Depth;Columns;Rows;Grid
+Cabinet;;3D Printing Workbench
+Drawer;3D Printing Workbench;Fasteners Drawer;;;;;;;8;6;Yes
+Drawer;3D Printing Workbench;Hand Tools Drawer;;;;;;;;;No
+Shelf;3D Printing Workbench;Electronics Shelf;;;;;;;;;No
+Box;3D Printing Workbench / Electronics Shelf;Cable Spares
+Box;3D Printing Workbench / Electronics Shelf / Cable Spares;Wire Rolls
+Cabinet;;Materials Cabinet
+Drawer;Materials Cabinet;Printer Spares;;;;;;;5;4;Yes
+Part;3D Printing Workbench / Fasteners Drawer;M3 x 6 Button Head Screw;Hardware;126;pcs;A1;2;1
+Part;3D Printing Workbench / Fasteners Drawer;M3 x 10 Socket Head Screw;Hardware;88;pcs;C1;2;1
+Part;3D Printing Workbench / Fasteners Drawer;M3 Heat-Set Insert;Hardware;42;pcs;E1;1;2
+Part;3D Printing Workbench / Fasteners Drawer;GT2 Timing Pulley;Mechanical;6;pcs;F1;2;2
+Part;3D Printing Workbench / Fasteners Drawer;M3 Flat Washer;Hardware;350;pcs;A3;2;1
+Part;3D Printing Workbench / Fasteners Drawer;625-2RS Ball Bearing;Mechanical;12;pcs;C3;2;2
+Part;3D Printing Workbench / Fasteners Drawer;M4 Spring Washer;Hardware;16;pcs;F4;2;1
+Part;3D Printing Workbench / Fasteners Drawer;3 mm Dowel Pin;Hardware;24;pcs;A5;3;2
+Part;3D Printing Workbench / Fasteners Drawer;M4 Hex Nut;Hardware;0;pcs;H2;1;2
+Part;3D Printing Workbench / Electronics Shelf;TMC2209 Stepper Driver;Electronics;4;pcs
+Part;3D Printing Workbench / Electronics Shelf / Cable Spares;JST-XH 4-Pin Connector;Cables & Connectors;12;pcs
+Part;3D Printing Workbench / Electronics Shelf / Cable Spares / Wire Rolls;24 AWG Silicone Wire;Cables & Connectors;235;cm
+Part;3D Printing Workbench / Hand Tools Drawer;Digital Caliper;Tools;1;pcs
+Part;3D Printing Workbench / Hand Tools Drawer;Flush Cutters;Tools;2;pcs
+Part;Materials Cabinet / Printer Spares;Ender 3 Hotend;Mechanical;2;pcs;A1;2;2

@@ -1,0 +1,13 @@
+{
+  "name": "stock-to-stock",
+  "version": "1.4.5",
+  "description": "Inventário local de peças e materiais de oficina.",
+  "license": "GPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

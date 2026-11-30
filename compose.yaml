@@ -1,0 +1,22 @@
+name: stock-to-stock
+
+services:
+  inventario:
+    image: stock-to-stock:1.4.5
+    user: "${INVENTARIO_UID:-1000}:${INVENTARIO_GID:-1000}"
+    restart: unless-stopped
+    init: true
+    environment:
+      INVENTARIO_COOKIE_SECURE: ${INVENTARIO_COOKIE_SECURE:-0}
+    ports:
+      - "${INVENTARIO_BIND:-127.0.0.1}:${INVENTARIO_PORT:-8787}:8080"
+    volumes:
+      - "${INVENTARIO_DIR:-stock-data}:/data"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  stock-data:

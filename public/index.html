@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181c24">
+  <meta name="apple-mobile-web-app-title" content="Stock to Stock">
+  <title>Stock to Stock</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/stock-to-stock.png">
+  <link rel="apple-touch-icon" href="/stock-to-stock.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main id="access" class="access">
+    <div class="access-panel">
+      <div class="access-copy">
+        <img class="brand-mark" src="/stock-to-stock.png" alt="">
+        <h1>Stock <br><span class="brand-connector">to</span> Stock</h1>
+        <p data-text="Estoque é para estocar.">Estoque é para estocar.</p>
+      </div>
+      <div class="access-form">
+        <div id="access-language"></div>
+        <div id="access-form" aria-live="polite"><p data-text="Carregando inventário…">Carregando inventário…</p></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="workspace" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="wordmark" href="#mapa" data-view="mapa">
+          <img class="brand-mark" src="/stock-to-stock.png" alt="">
+          <span>Stock <span class="brand-connector">to</span> Stock</span>
+        </a>
+        <nav class="navigation" id="navigation" aria-label="Seções do inventário">
+          <button type="button" data-view="mapa" data-text="Armários">Armários</button>
+          <button type="button" data-view="busca" data-text="Peças">Peças</button>
+          <button type="button" data-view="bom">BOM</button>
+          <div id="workspace-language"></div>
+          <div class="nav-more" id="nav-more">
+            <button class="nav-more-toggle" id="nav-more-toggle" type="button" aria-label="Mais opções" title="Mais opções" aria-expanded="false" aria-controls="nav-more-panel">
+              <span class="nav-more-dots" aria-hidden="true"></span>
+            </button>
+            <div class="nav-more-panel" id="nav-more-panel" hidden>
+              <button type="button" data-view="categorias" data-text="Categorias">Categorias</button>
+              <button type="button" data-view="historico" data-text="Histórico">Histórico</button>
+              <button type="button" data-view="consumo" data-text="Consumo">Consumo</button>
+              <button id="logout" type="button" data-text="Sair">Sair</button>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <div class="layout">
+      <main class="content" id="content">
+        <div id="inventory-search" class="searchbox inventory-search" role="search" hidden>
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="search" type="search" aria-label="Buscar no stock" placeholder="Buscar no stock" autocomplete="off" spellcheck="false">
+        </div>
+        <div id="view-content"></div>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <h2 id="dialog-title"></h2>
+      <button type="button" id="dialog-close" class="close-button" aria-label="Fechar">×</button>
+    </div>
+    <div id="dialog-content"></div>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
