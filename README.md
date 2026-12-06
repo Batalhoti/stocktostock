@@ -4,7 +4,7 @@
 
 **English** · [Português (Brasil)](README.pt-BR.md)
 
-**Stock is for stocking.**
+**Stock is for stocking stock.**
 
 Stock to Stock is a self-hosted inventory for your workshop. Find fasteners, boards, power supplies, cables, and spare parts. Log what comes in and goes out, and check whether you have enough stock to build a project.
 
@@ -166,6 +166,10 @@ The interface uses HTML, CSS, and JavaScript. The server runs on Node.js with it
 ```bash
 node --test
 ```
+
+## Acknowledgments
+
+Thanks to Diem for sharing ideas for Stock to Stock.
 
 ## License
 

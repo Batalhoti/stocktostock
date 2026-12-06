@@ -314,7 +314,7 @@ export const english = {
   "O peso informado resulta em zero unidades.": "The entered weight results in zero units.",
   "Quantidade estimada de {0}. Confira antes de salvar.": "Estimated quantity: {0}. Check it before saving.",
   "Peso líquido do lote (g)": "Net batch weight (g)",
-  "Estoque é para estocar.": "Stock is for stocking.",
+  "Estoque é para estocar.": "Stock is for stocking stock.",
   "Carregando inventário…": "Loading inventory…",
   "Seções do inventário": "Inventory sections",
   "Mais opções": "More options",

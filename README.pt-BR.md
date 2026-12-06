@@ -167,6 +167,10 @@ A interface usa HTML, CSS e JavaScript. O servidor usa Node.js e o SQLite inclu�
 node --test
 ```
 
+## Agradecimentos
+
+Obrigado ao Diem pelas ideias que sugeriu para o Stock to Stock.
+
 ## Licença
 
 Distribuído sob a **GNU General Public License v3.0**. [Leia a licença completa](LICENSE) · [Identificador SPDX](https://spdx.org/licenses/GPL-3.0-only.html).
