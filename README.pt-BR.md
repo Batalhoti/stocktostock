@@ -49,6 +49,7 @@ Você pode usar [`.env.example`](.env.example) como referência para os outros a
 | `INVENTARIO_BIND` | `127.0.0.1` | Interface do servidor que aceita conexões. |
 | `INVENTARIO_PORT` | `8787` | Porta usada no navegador. |
 | `INVENTARIO_DIR` | `stock-data` | Volume persistente com o SQLite. Use `./data` para guardar em uma pasta do servidor. |
+| `INVENTARIO_BACKUP_TZ` | `America/Sao_Paulo` | Fuso horário usado para definir a data de cada backup. |
 | `INVENTARIO_UID` e `INVENTARIO_GID` | `1000` | IDs do usuário do container. Ao usar uma pasta, ajuste os IDs para que tenham permissão de escrita nela. |
 | `INVENTARIO_COOKIE_SECURE` | `0` | Use `1` quando o acesso pelo navegador passar por um proxy HTTPS. |
 
@@ -145,15 +146,13 @@ O importador aceita cabeçalhos em português e inglês. Use vírgula, ponto e v
 
 ## Backup e restauração
 
-O SQLite guarda as peças, os endereços, as fotos, os saldos, as movimentações, as BOMs e a conta. Pare o app antes de copiar os dados. Com Docker, os comandos abaixo copiam o conteúdo de `/data` para uma pasta nova chamada `backup-stock-to-stock`.
+O Stock to Stock mantém uma cópia do SQLite por dia com alterações salvas. O app verifica a cada minuto e atualiza o arquivo do dia se houver novas mudanças. Dias em que você apenas consulta o estoque ou entra na conta ficam sem cópia. Os 10 backups diários mais recentes ficam em `/data/backups`, no volume persistente.
 
 ```bash
-docker compose stop inventario
-docker compose cp inventario:/data ./backup-stock-to-stock
-docker compose up -d
+docker compose cp inventario:/data/backups ./backup-stock-to-stock
 ```
 
-Para restaurar, copie o backup para uma pasta separada e aponte `INVENTARIO_DIR` para essa pasta no Compose, ou `INVENTARIO_DATA` se estiver executando com Node.js. O usuário do processo precisa ter permissão de escrita. Abra o inventário restaurado e confira saldos, fotos e histórico.
+Para conferir uma restauração, copie o arquivo `inventario-AAAA-MM-DD.sqlite` escolhido para uma pasta separada com o nome `inventario.sqlite`. Aponte `INVENTARIO_DIR` para essa pasta no Compose ou use `INVENTARIO_DATA` se estiver executando com Node.js. Dê permissão de escrita ao usuário do app. Abra o inventário restaurado e confira saldos, fotos e histórico.
 
 ## Código e testes
 

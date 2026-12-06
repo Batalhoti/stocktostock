@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Auth } from './auth.mjs';
+import { createDailyBackups } from './backups.mjs';
 import { deleteBom, readBom, saveBom } from './boms.mjs';
 import { deleteCategory, saveCategory } from './categories.mjs';
 import { buildExport } from './export.mjs';
@@ -76,8 +77,9 @@ async function staticFile(req, res, pathname) {
   }
 }
 
-export function createApp({ directory, secureCookie = false }) {
+export function createApp({ directory, secureCookie = false, backupTimeZone }) {
   const db = openStorage(directory);
+  const backups = backupTimeZone && createDailyBackups(db, directory, { timeZone: backupTimeZone });
   const auth = new Auth(db, secureCookie);
   const inventory = new Inventory(db);
 
@@ -89,6 +91,7 @@ export function createApp({ directory, secureCookie = false }) {
     if (request === 'GET /api/session') return json(res, 200, auth.session(req));
     if (request === 'POST /api/setup' || request === 'POST /api/login') {
       const input = await body(req);
+      if (request === 'POST /api/setup') await backups?.beforeWrite();
       const { username, cookie } = pathname.endsWith('/setup') ? auth.setup(req, input) : auth.login(req, input);
       return json(res, 200, { username, setup: false }, { 'Set-Cookie': cookie });
     }
@@ -99,6 +102,7 @@ export function createApp({ directory, secureCookie = false }) {
     async function readInput(limit) {
       const input = await body(req, limit);
       requireAccess();
+      await backups?.beforeWrite();
       return input;
     }
 
@@ -196,7 +200,11 @@ export function createApp({ directory, secureCookie = false }) {
       json(res, 500, { error: translate(language, message('O inventário não conseguiu concluir o pedido.')) }, responseHeaders);
     });
   });
-  server.on('close', () => db.close());
+  server.once('listening', () => backups?.start());
+  server.on('close', () => {
+    backups?.stop();
+    db.close();
+  });
   return server;
 }
 
@@ -204,7 +212,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const directory = resolve(process.env.INVENTARIO_DATA ?? 'data');
   const port = Number(process.env.PORT ?? 8080);
   const host = process.env.INVENTARIO_HOST ?? '127.0.0.1';
-  const server = createApp({ directory, secureCookie: process.env.INVENTARIO_COOKIE_SECURE === '1' });
+  const server = createApp({ directory, secureCookie: process.env.INVENTARIO_COOKIE_SECURE === '1',
+    backupTimeZone: process.env.INVENTARIO_BACKUP_TZ || 'America/Sao_Paulo' });
   server.listen(port, host, () => console.log(`Stock to Stock em http://${host}:${server.address().port}`));
   for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => server.close());
 }

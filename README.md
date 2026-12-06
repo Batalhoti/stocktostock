@@ -49,6 +49,7 @@ Use [`.env.example`](.env.example) as a reference for these settings.
 | `INVENTARIO_BIND` | `127.0.0.1` | Server interface that accepts connections. |
 | `INVENTARIO_PORT` | `8787` | Port used in the browser. |
 | `INVENTARIO_DIR` | `stock-data` | Persistent SQLite volume. Set it to a path such as `./data` to store data in a directory on the server. |
+| `INVENTARIO_BACKUP_TZ` | `America/Sao_Paulo` | Time zone that defines each backup date. |
 | `INVENTARIO_UID` and `INVENTARIO_GID` | `1000` | Container user and group IDs. If you bind a host directory, give these IDs write access. |
 | `INVENTARIO_COOKIE_SECURE` | `0` | Set to `1` when the browser connects through an HTTPS proxy. |
 
@@ -145,15 +146,13 @@ The importer accepts English and Portuguese headers and supports comma, semicolo
 
 ## Backup and restore
 
-SQLite stores parts, locations, photos, quantities, stock movements, BOMs, and the account. Stop the app before copying its data. With Docker, the commands below copy `/data` into a new folder named `backup-stock-to-stock`.
+Stock to Stock keeps one SQLite backup per day with saved changes. It checks every minute and refreshes that day's file after further changes. Days spent only browsing or signing in are skipped. The app keeps the 10 most recent daily backups under `/data/backups` in the persistent volume.
 
 ```bash
-docker compose stop inventario
-docker compose cp inventario:/data ./backup-stock-to-stock
-docker compose up -d
+docker compose cp inventario:/data/backups ./backup-stock-to-stock
 ```
 
-To restore, copy the backup to a separate folder and set `INVENTARIO_DIR` to that folder in Compose, or set `INVENTARIO_DATA` if running Node.js directly. Give the app's user write access. Open the restored inventory and check quantities, photos, and history.
+To check a restore, copy the chosen `inventario-YYYY-MM-DD.sqlite` to a separate directory as `inventario.sqlite`. Use that directory as `INVENTARIO_DIR` in Compose, or as `INVENTARIO_DATA` if running Node.js directly. Give the app's user write access. Open the restored inventory and check quantities, photos, and history.
 
 ## Code and tests
 
