@@ -2,7 +2,7 @@ name: stock-to-stock
 
 services:
   inventario:
-    image: stock-to-stock:1.4.6
+    image: stock-to-stock:1.4.10
     user: "${INVENTARIO_UID:-1000}:${INVENTARIO_GID:-1000}"
     restart: unless-stopped
     init: true

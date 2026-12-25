@@ -236,10 +236,11 @@ select {
 .location-tile-icon svg { width: 23px; height: 23px; }
 .button.location-action-button { gap: .3rem; min-height: 44px; }
 .button.stock-import-button { margin-inline-start: auto; }
+.back-to-parent svg { display: none; }
 .button.location-action-button:not(.primary) { color: var(--accent); }
 .location-action-button svg { width: 20px; height: 20px; }
 .location-action-button svg:first-child:not(:only-child) { width: 14px; height: 14px; }
-.map-layout { display: grid; grid-template-columns: clamp(175px,15vw,226px) minmax(0,1fr) clamp(245px,23vw,346px); gap: .9rem; align-items: start; }
+.map-layout { min-width: 0; display: grid; grid-template-columns: clamp(175px,15vw,226px) minmax(0,1fr) clamp(245px,23vw,346px); gap: .9rem; align-items: start; }
 .grid-center { min-width: 0; }
 .grid-toolbar { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .55rem; }
 .grid-toolbar-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .55rem; }
@@ -282,6 +283,32 @@ select {
 .map-scroll { overflow-x: auto; padding: clamp(.65rem,2vw,1.25rem); background: var(--dark); border-radius: 9px; border: 1px solid var(--border); overscroll-behavior-inline: contain; }
 .map-card { min-width: 0; }
 .map-card h2 { margin-bottom: .7rem; }
+.map-scrollbar:not([hidden]) + .map-scroll { scrollbar-width: none; }
+.map-scrollbar {
+  display: block;
+  appearance: none;
+  margin: -.5rem 0 .15rem;
+  padding: 0;
+  border: 0;
+  min-height: 36px;
+  background: linear-gradient(var(--border), var(--border)) center / 100% 6px no-repeat;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.map-scrollbar::-webkit-slider-thumb {
+  appearance: none;
+  width: max(36px, var(--thumb-width));
+  height: 10px;
+  border-radius: 6px;
+  background: var(--accent);
+}
+.map-scrollbar::-moz-range-thumb {
+  width: max(36px, var(--thumb-width));
+  height: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+}
 .drawer-grid {
   --cell-size: 100px;
   display: grid;
@@ -537,7 +564,14 @@ dialog::backdrop { background: #090d11ba; }
   .report-filter { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 760px) {
-  .topbar-inner { grid-template-columns: minmax(0,1fr); grid-template-areas: "brand" "menu"; gap: .25rem; }
+  .topbar-inner { gap: .25rem; }
+  .wordmark { min-height: 44px; }
+  .wordmark > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .navigation { flex-wrap: nowrap; }
+  .navigation > button, .navigation .language-toggle, .nav-more .nav-more-toggle {
+    padding-inline: clamp(.25rem, 2.5vw - .2rem, .65rem);
+    min-inline-size: 40px;
+  }
   .map-layout { display: flex; flex-direction: column; }
   .grid-center, .grid-controls, .drawer-rail { width: 100%; }
   .grid-controls { order: 2; }
@@ -552,7 +586,28 @@ dialog::backdrop { background: #090d11ba; }
   .access-copy .brand-mark { width: 40px; height: 40px; }
   .page-head .row { align-items: flex-start; flex-wrap: wrap; }
   .page-head-with-toolbar:has(> .actions) { grid-template-columns: minmax(0,1fr); gap: .65rem; }
-  .grid-toolbar { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .page-head-with-toolbar:has(> .grid-toolbar) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "heading heading heading" "search search search" "back controls import";
+    align-items: center;
+    gap: .65rem;
+  }
+  .page-head-with-toolbar:has(> .grid-toolbar) > .page-heading { grid-area: heading; }
+  .grid-toolbar, .grid-toolbar + .actions { display: contents; }
+  .grid-toolbar > input { grid-area: search; }
+  .grid-toolbar-actions { grid-area: controls; justify-content: center; flex-wrap: nowrap; }
+  .grid-toolbar + .actions .back-to-parent { grid-area: back; min-height: 44px; }
+  .grid-toolbar + .actions .stock-import-button { grid-area: import; width: 44px; padding: 0; }
+}
+@media (max-width: 420px) {
+  .grid-toolbar + .actions .back-to-parent { width: 44px; padding: 0; }
+  .grid-toolbar + .actions .back-to-parent span { display: none; }
+  .grid-toolbar + .actions .back-to-parent svg {
+    display: block; width: 20px; height: 20px;
+    fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  }
 }
 @media (max-width: 460px) {
   .item-row { grid-template-columns: minmax(0,1fr) auto; gap: .2rem .55rem; }

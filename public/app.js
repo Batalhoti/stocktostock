@@ -339,6 +339,25 @@ function drawerMap(location, active, visible, moving, onSelect) {
   return scroller;
 }
 
+function mapScrollbar(scroller) {
+  const bar = el('input', 'map-scrollbar');
+  bar.type = 'range';
+  bar.setAttribute('aria-label', t('Grade de potes'));
+  bar.addEventListener('input', () => { scroller.scrollLeft = bar.valueAsNumber; });
+  const sync = () => { bar.valueAsNumber = Math.round(scroller.scrollLeft); };
+  scroller.addEventListener('scroll', sync);
+  const observer = new ResizeObserver(() => {
+    if (!scroller.isConnected) return observer.disconnect();
+    const overflow = scroller.scrollWidth - scroller.clientWidth;
+    bar.hidden = overflow <= 0;
+    bar.max = String(overflow);
+    bar.style.setProperty('--thumb-width', `${100 * scroller.clientWidth / scroller.scrollWidth}%`);
+    sync();
+  });
+  observer.observe(scroller);
+  return bar;
+}
+
 function drawerControls(location, active, filters, draw) {
   const columns = location.columns_count;
   const rows = location.rows_count;
@@ -442,7 +461,7 @@ function renderDrawer(location) {
     if (previousMap) filters.left = previousMap.scrollLeft;
     if (filters.view === 'mapa') {
       const scroller = drawerMap(location, active, (position) => matchedIds.has(position.id), filters.moving, selectPot);
-      mapPanel.replaceChildren(el('h2', '', t`Mapa da ${type}`), scroller,
+      mapPanel.replaceChildren(el('h2', '', t`Mapa da ${type}`), mapScrollbar(scroller), scroller,
         el('div', 'grid-hint', el('strong', '', t('Frente da grade · linha 1')),
           quiet(filters.moving ? t('Solte sobre outro pote para trocar de lugar.') : t('Use as setas entre potes. Toque numa célula livre para cadastrar.'))));
       scroller.scrollLeft = filters.left;
@@ -526,7 +545,10 @@ const groups = () => store.locations.filter((location) => location.parent_id ===
 function backToParent(location) {
   const parent = findLocation(location.parent_id);
   const label = parent?.parent_id != null ? t`Voltar à ${locationKind(parent)}` : t('Voltar ao armário');
-  return button(label, () => selectLocation(location.parent_id));
+  const back = button([icon('back'), el('span', '', label)], () => selectLocation(location.parent_id), 'back-to-parent');
+  back.setAttribute('aria-label', label);
+  back.title = label;
+  return back;
 }
 
 function locationTile(location) {
@@ -1340,7 +1362,11 @@ function openMovement(id, kind) {
   const presetError = el('p', 'error');
   presetError.setAttribute('role', 'alert');
   const showPresets = part.unit === 'un' && ['remove', 'add'].includes(kind);
-  const presets = showPresets ? el('div', 'actions', [1, 2, 5].map((value) => {
+  const defaults = [1, 2, 5];
+  const amounts = kind === 'remove'
+    ? [...new Set([...(store.recentRemovalAmounts ?? []), ...defaults])].slice(0, 4)
+    : defaults;
+  const presets = showPresets ? el('div', 'actions', amounts.map((value) => {
     const choice = button(String(value), async () => {
       presetError.textContent = '';
       try { await submit(value); } catch (error) { presetError.textContent = error.message; }

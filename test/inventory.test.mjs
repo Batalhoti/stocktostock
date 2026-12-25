@@ -574,6 +574,30 @@ async function fixture(t) {
   return { request, post, get, patch, setup, stop, start, directory, origin: () => origin };
 }
 
+test('atalhos usam as quatro últimas retiradas distintas em unidades, ignorando erros e retiradas desfeitas', async (t) => {
+  const app = await fixture(t);
+  await app.setup();
+  const cabinet = await app.post('/api/locations', { kind: 'armario', name: 'Mesa' });
+  const register = (name, unit) => app.post('/api/positions', {
+    locationId: cabinet.id, quantity: '100', part: { name, category: 'Outros', unit },
+  });
+  const screw = await register('Parafuso M3', 'un');
+  const nut = await register('Porca M3', 'un');
+  const wire = await register('Fio', 'cm');
+  const recent = async () => (await app.get('/api/state')).recentRemovalAmounts;
+  const remove = (position, amount) => app.post('/api/movements', { kind: 'remove', positionId: position.id, amount });
+  assert.deepEqual(await recent(), []);
+  for (const value of [1, 2, 5, 4, 2]) await remove(screw, value);
+  assert.deepEqual(await recent(), [2, 4, 5, 1]);
+  const last = await remove(nut, 7);
+  await remove(wire, 10);
+  await app.post('/api/movements', { kind: 'add', positionId: screw.id, amount: 9 });
+  await app.post('/api/movements', { kind: 'remove', positionId: screw.id, amount: 500 }, 409);
+  assert.deepEqual(await recent(), [7, 2, 4, 5]);
+  await app.post('/api/movements', { kind: 'undo', positionId: nut.id, movementId: last.id });
+  assert.deepEqual(await recent(), [2, 4, 5, 1]);
+});
+
 test('login, duas sessões e armazenamento após reiniciar', async (t) => {
   const app = await fixture(t);
   assert.equal((await fetch(app.origin())).status, 200);

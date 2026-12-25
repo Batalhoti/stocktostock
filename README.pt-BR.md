@@ -89,7 +89,7 @@ Use o **lápis** para editar a ficha ou corrigir a quantidade contada. A **lixei
 
 ### Retirada, reposição e contagem
 
-- **Retirar** registra uso. Para peças em unidades, use os atalhos **1**, **2** ou **5**, ou informe outra quantidade. Uma retirada registrada por engano pode ser desfeita pelo aviso ou no histórico.
+- **Retirar** registra o uso. Para peças em unidades, os atalhos mostram até quatro quantidades distintas das últimas retiradas de todo o estoque, começando pela mais recente. Os valores iniciais são **1**, **2** e **5**. Você também pode digitar outra quantidade. Uma retirada registrada por engano pode ser desfeita pelo aviso ou no histórico.
 - **Adicionar** repõe saldo e também registra devoluções. Para corrigir uma divergência de contagem, edite a peça e informe a quantidade que encontrou. A diferença aparece no histórico como **Edição de saldo**.
 - Para contar pelo peso, informe a quantidade e o peso de uma amostra. Depois, digite o peso líquido do lote em **Calcular pelo peso**. O app arredonda a estimativa para a unidade inteira mais próxima e permite conferir a contagem antes de salvar.
 

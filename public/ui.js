@@ -14,6 +14,7 @@ export function button(label, onClick, style = '') {
 }
 
 const iconPaths = {
+  back: 'M20 12H4M11 5l-7 7 7 7',
   edit: 'M4 20l4-.8L20 7.2 16.8 4 4.8 16z M14.8 6l3.2 3.2',
   delete: 'M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6M14 10v6',
   locate: 'M12 21s6-5.4 6-10a6 6 0 1 0-12 0c0 4.6 6 10 6 10z M14 11a2 2 0 1 1-4 0 2 2 0 1 1 4 0z',

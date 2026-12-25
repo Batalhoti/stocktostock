@@ -1,6 +1,6 @@
 {
   "name": "stock-to-stock",
-  "version": "1.4.6",
+  "version": "1.4.10",
   "description": "Inventário local de peças e materiais de oficina.",
   "license": "GPL-3.0-only",
   "private": true,

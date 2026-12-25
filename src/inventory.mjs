@@ -66,6 +66,23 @@ export class Inventory {
     return segments.join(' / ');
   }
 
+  recentRemovalAmounts() {
+    const removals = this.db.prepare(`
+      SELECT m.amount FROM movements AS m
+      JOIN positions AS pos ON pos.id=m.position_id
+      JOIN parts AS part ON part.id=pos.part_id
+      WHERE m.kind='remove' AND part.unit='un'
+        AND NOT EXISTS (SELECT 1 FROM movements AS undo WHERE undo.reversed_id=m.id)
+      ORDER BY m.id DESC
+    `);
+    const amounts = new Set();
+    for (const { amount } of removals.iterate()) {
+      amounts.add(amount);
+      if (amounts.size === 4) break;
+    }
+    return [...amounts];
+  }
+
   state() {
     const locations = this.locations();
     const locationMap = new Map(locations.map((location) => [location.id, location]));
@@ -73,6 +90,7 @@ export class Inventory {
       locations,
       categories: listCategories(this.db),
       boms: listBoms(this.db),
+      recentRemovalAmounts: this.recentRemovalAmounts(),
       movementVersion: this.db.prepare('SELECT COALESCE(MAX(id),0) AS version FROM movements').get().version,
       parts: this.db.prepare(`SELECT parts.*, part_photos.revision AS photo_revision,
         weights.quantity AS reference_quantity, weights.weight_mg AS reference_weight_mg,

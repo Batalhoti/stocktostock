@@ -89,7 +89,7 @@ Use the **pencil** to edit a part or correct the counted quantity. The **trash i
 
 ### Withdraw, restock, and count
 
-- Use **Withdraw** to record stock used. For parts counted in units, choose **1**, **2**, or **5** from the quick actions, or enter another quantity. You can undo an accidental withdrawal from the notification or movement history.
+- Use **Withdraw** to record stock used. For parts counted in units, the shortcuts show up to four distinct quantities from recent withdrawals across your inventory, most recent first. They start with **1**, **2**, and **5**. You can also type any quantity. Undo an accidental withdrawal from the notification or movement history.
 - Use **Add** to restock or record a return. To correct a mismatch, edit the part and enter the actual count. The difference appears in the history as a **Stock adjustment**.
 - To count by weight, enter a sample quantity and its weight. Then enter the net batch weight under **Calculate by weight**. The app rounds the estimate to the nearest whole unit and lets you check it before saving.
 
